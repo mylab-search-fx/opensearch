@@ -1,4 +1,5 @@
-﻿using OpenSearch.Client;
+﻿using System.Text.Json;
+using OpenSearch.Client;
 
 namespace MyLab.OpenSearch.Options;
 
@@ -13,4 +14,6 @@ public class OpenSearchOptions
     public OpenSearchBasicAuthentication? BasicAuth { get; set; }
 
     public bool IgnoreServerSslCertificate { get; set; }
+
+    public JsonSerializerOptions? JsonSerializerOptions { get; set; }
 }

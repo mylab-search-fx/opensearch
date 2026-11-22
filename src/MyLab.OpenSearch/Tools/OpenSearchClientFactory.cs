@@ -4,6 +4,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using MyLab.Log.Dsl;
 using MyLab.OpenSearch.Options;
+using MyLab.OpenSearch.Serialzation;
 using OpenSearch.Client;
 using OpenSearch.Net;
 
@@ -32,8 +33,9 @@ static class OpenSearchClientFactory
 
     public static ConnectionSettings CreateSettings(OpenSearchOptions opts, IConnectionPool pool)
     {
-        var s = new ConnectionSettings(pool)
-            .UseSystemTextJson();
+        var s = opts.JsonSerializerOptions != null
+            ? new ConnectionSettings(pool, (_,_) => new MyLabOpenSearchSerializer(opts.JsonSerializerOptions))
+            : new ConnectionSettings(pool).UseSystemTextJson();
 
         if (opts.BasicAuth != null)
         {
