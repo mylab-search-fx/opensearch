@@ -2,7 +2,6 @@ using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using MyLab.Log.Dsl;
-using MyLab.OpenSearch.Options;
 using OpenSearch.Client;
 using OpenSearch.Net;
 
@@ -11,7 +10,6 @@ namespace MyLab.OpenSearch.HealthCheck;
 class OpenSearchHealthCheck
     (
         IOpenSearchClient client, 
-        IOptions<OpenSearchOptions> opts, 
         ILogger<OpenSearchHealthCheck>? logger = null
     ) : IHealthCheck
 {
