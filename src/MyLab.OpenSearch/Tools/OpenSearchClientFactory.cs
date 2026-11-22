@@ -11,6 +11,9 @@ namespace MyLab.OpenSearch.Tools;
 
 static class OpenSearchClientFactory
 {
+    private static ConnectionSettings.SourceSerializerFactory _sourceSerializerFactoryStub =
+        (builtIn, _) => builtIn;
+
     public static IOpenSearchClient Create(IServiceProvider serviceProvider)
     {
         var opts = serviceProvider.GetRequiredService<IOptions<OpenSearchOptions>>();
@@ -32,7 +35,7 @@ static class OpenSearchClientFactory
 
     public static ConnectionSettings CreateSettings(OpenSearchOptions opts, IConnectionPool pool)
     {
-        var s = new ConnectionSettings(pool);
+        var s = new ConnectionSettings(pool, opts.CustomSerialization ?? _sourceSerializerFactoryStub);
 
         if (opts.BasicAuth != null)
         {

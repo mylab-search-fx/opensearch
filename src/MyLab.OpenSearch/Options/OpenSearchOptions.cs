@@ -1,4 +1,6 @@
-﻿namespace MyLab.OpenSearch.Options;
+﻿using OpenSearch.Client;
+
+namespace MyLab.OpenSearch.Options;
 
 public class OpenSearchOptions
 {
@@ -11,4 +13,6 @@ public class OpenSearchOptions
     public OpenSearchBasicAuthentication? BasicAuth { get; set; }
 
     public bool IgnoreServerSslCertificate { get; set; }
+
+    public ConnectionSettings.SourceSerializerFactory? CustomSerialization { get; set; }
 }
