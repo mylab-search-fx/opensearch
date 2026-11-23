@@ -15,13 +15,15 @@ static class OpenSearchClientFactory
     public static IOpenSearchClient Create(IServiceProvider serviceProvider)
     {
         var opts = serviceProvider.GetRequiredService<IOptions<OpenSearchOptions>>();
-        var logger = serviceProvider.GetService<ILogger>();
-        var log = logger?.Dsl();
+        var loggerFactory = serviceProvider.GetService<ILoggerFactory>();
+        var factoryLogger = loggerFactory?.CreateLogger(nameof(OpenSearchClientFactory));
+        var debugLogger = loggerFactory?.CreateLogger("OpenSearchDebug");
+        var log = factoryLogger?.Dsl();
 
         try
         {
             var connectionPool = ConnectionPoolFactory.Create(opts.Value);
-            var settings = CreateSettings(opts.Value, connectionPool, logger);
+            var settings = CreateSettings(opts.Value, connectionPool, debugLogger);
             return new OpenSearchClient(settings);
         }
         catch (Exception e)
@@ -31,10 +33,10 @@ static class OpenSearchClientFactory
         }
     }
 
-    public static ConnectionSettings CreateSettings(OpenSearchOptions opts, IConnectionPool pool, ILogger? logger)
+    public static ConnectionSettings CreateSettings(OpenSearchOptions opts, IConnectionPool pool, ILogger? debugLogger)
     {
         var s = opts.JsonSerializerOptions != null
-            ? new ConnectionSettings(pool, (_,_) => new MyLabOpenSearchSerializer(opts.JsonSerializerOptions))
+            ? new ConnectionSettings(pool, (_, _) => new MyLabOpenSearchSerializer(opts.JsonSerializerOptions))
             : new ConnectionSettings(pool).UseSystemTextJson();
 
         if (opts.BasicAuth != null)
@@ -51,11 +53,11 @@ static class OpenSearchClientFactory
 
         if (opts.Debug)
         {
-            if (logger != null)
+            if (debugLogger != null)
             {
                 s = s.EnableDebugMode(cd =>
                 {
-                    var log = logger.Dsl();
+                    var log = debugLogger.Dsl();
 
                     log.Debug("OpenSearch request has been completed")
                         .AndFactIs("success", cd.Success)

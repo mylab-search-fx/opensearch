@@ -1,4 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using MyLab.Log;
 using MyLab.Log.XUnit;
 using MyLab.OpenSearch.Options;
@@ -53,13 +54,18 @@ namespace IntegrationTests
             services
                 .AddLogging(c =>
                 {
+                    c.AddFilter(_ => true);
                     c.AddMyLabConsole();
                     if (output != null)
                         c.AddXUnit(output);
                 })
                 .AddOpenSearch()
                 .ConfigureOpenSearch(configureOpenSearch)
-                .ConfigureOpenSearch(o => o.IgnoreServerSslCertificate = true);
+                .ConfigureOpenSearch(o =>
+                {
+                    o.IgnoreServerSslCertificate = true;
+                    o.Debug = true;
+                });
 
             services
                 .AddHealthChecks()
