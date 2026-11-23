@@ -1,5 +1,4 @@
 ﻿using System.Text.Json;
-using OpenSearch.Client;
 
 namespace MyLab.OpenSearch.Options;
 
@@ -16,4 +15,6 @@ public class OpenSearchOptions
     public bool IgnoreServerSslCertificate { get; set; }
 
     public JsonSerializerOptions? JsonSerializerOptions { get; set; }
+
+    public bool Debug { get; set; } = false;
 }

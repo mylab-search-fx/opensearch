@@ -21,7 +21,7 @@ static class OpenSearchClientFactory
         try
         {
             var connectionPool = ConnectionPoolFactory.Create(opts.Value);
-            var settings = CreateSettings(opts.Value, connectionPool);
+            var settings = CreateSettings(opts.Value, connectionPool, logger);
             return new OpenSearchClient(settings);
         }
         catch (Exception e)
@@ -31,7 +31,7 @@ static class OpenSearchClientFactory
         }
     }
 
-    public static ConnectionSettings CreateSettings(OpenSearchOptions opts, IConnectionPool pool)
+    public static ConnectionSettings CreateSettings(OpenSearchOptions opts, IConnectionPool pool, ILogger? logger)
     {
         var s = opts.JsonSerializerOptions != null
             ? new ConnectionSettings(pool, (_,_) => new MyLabOpenSearchSerializer(opts.JsonSerializerOptions))
@@ -47,6 +47,26 @@ static class OpenSearchClientFactory
         if (opts.IgnoreServerSslCertificate)
         {
             s = s.ServerCertificateValidationCallback((_, _, _, _) => true);
+        }
+
+        if (opts.Debug)
+        {
+            if (logger != null)
+            {
+                s = s.EnableDebugMode(cd =>
+                {
+                    var log = logger.Dsl();
+
+                    log.Debug("OpenSearch request has been completed")
+                        .AndFactIs("success", cd.Success)
+                        .AndFactIs("dump", cd.DebugInformation)
+                        .Write();
+                });
+            }
+            else
+            {
+                s = s.EnableDebugMode();
+            }
         }
 
         return s;
