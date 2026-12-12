@@ -1,4 +1,5 @@
 ﻿using Microsoft.Extensions.Configuration;
+using MyLab.Log.Fluent;
 using MyLab.OpenSearch.Options;
 using MyLab.OpenSearch.Tools;
 
@@ -12,6 +13,9 @@ namespace Microsoft.Extensions.DependencyInjection
         {
             public IServiceCollection AddOpenSearch()
             {
+                if (!services.Any(descriptor => descriptor.ServiceType == typeof(IFluentLogger<>)))
+                    services.AddFluentLoggger();
+
                 return services.AddSingleton(OpenSearchClientFactory.Create);
             }
 

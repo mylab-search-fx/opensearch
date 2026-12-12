@@ -1,6 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
-using MyLab.Log;
 using MyLab.Log.XUnit;
 using OpenSearch.Net;
 using Xunit.Abstractions;

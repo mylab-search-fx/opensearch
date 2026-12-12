@@ -1,7 +1,5 @@
 using Microsoft.Extensions.Diagnostics.HealthChecks;
-using Microsoft.Extensions.Logging;
-using Microsoft.Extensions.Options;
-using MyLab.Log.Dsl;
+using MyLab.Log.Fluent;
 using OpenSearch.Client;
 using OpenSearch.Net;
 
@@ -10,7 +8,7 @@ namespace MyLab.OpenSearch.HealthCheck;
 class OpenSearchHealthCheck
     (
         IOpenSearchClient client, 
-        ILogger<OpenSearchHealthCheck>? logger = null
+        IFluentLogger<OpenSearchHealthCheck>? logger = null
     ) : IHealthCheck
 {
     public async Task<HealthCheckResult> CheckHealthAsync(
@@ -50,5 +48,5 @@ class OpenSearchHealthCheck
     Task<TouchedNode> PingNodeAsync(Node node, CancellationToken cancellationToken)
         => CreateNodeTouch(node).TouchAsync(cancellationToken);
 
-    INodeTouch CreateNodeTouch(Node node) => new PingNodeTouch(node, client, logger?.Dsl());
+    INodeTouch CreateNodeTouch(Node node) => new PingNodeTouch(node, client, logger);
 }

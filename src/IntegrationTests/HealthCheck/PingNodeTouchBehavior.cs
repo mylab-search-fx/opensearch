@@ -1,7 +1,6 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Logging;
 using Moq;
-using MyLab.Log.Dsl;
+using MyLab.Log.Fluent;
 using MyLab.OpenSearch.HealthCheck;
 using OpenSearch.Client;
 using OpenSearch.Net;
@@ -19,7 +18,7 @@ public class PingNodeTouchBehavior(ITestOutputHelper output)
         var sp = TestTools.CreateApp(output, TestTools.ConfigureDisconnectedHost);
         var c = sp.GetRequiredService<IOpenSearchClient>();
         var node = c.ConnectionSettings.ConnectionPool.Nodes.First();
-        var logger = sp.GetRequiredService<ILogger<PingNodeTouchBehavior>>().Dsl();
+        var logger = sp.GetRequiredService<IFluentLogger<PingNodeTouch>>();
 
         var touch = new PingNodeTouch(node, c, logger);
 
@@ -41,7 +40,7 @@ public class PingNodeTouchBehavior(ITestOutputHelper output)
         });
         var c = sp.GetRequiredService<IOpenSearchClient>();
         var node = c.ConnectionSettings.ConnectionPool.Nodes.First();
-        var logger = sp.GetRequiredService<ILogger<PingNodeTouchBehavior>>().Dsl();
+        var logger = sp.GetRequiredService<IFluentLogger<PingNodeTouch>>();
 
         var touch = new PingNodeTouch(node, c, logger);
 
@@ -63,7 +62,7 @@ public class PingNodeTouchBehavior(ITestOutputHelper output)
         });
         var c = sp.GetRequiredService<IOpenSearchClient>();
         var node = c.ConnectionSettings.ConnectionPool.Nodes.First();
-        var logger = sp.GetRequiredService<ILogger<PingNodeTouchBehavior>>().Dsl();
+        var logger = sp.GetRequiredService<IFluentLogger<PingNodeTouch>>();
 
         var touch = new PingNodeTouch(node, c, logger);
 

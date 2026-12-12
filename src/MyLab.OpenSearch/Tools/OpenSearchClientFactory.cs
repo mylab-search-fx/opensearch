@@ -1,8 +1,6 @@
-﻿using System.Collections.Specialized;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Logging;
+﻿using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
-using MyLab.Log.Dsl;
+using MyLab.Log.Fluent;
 using MyLab.OpenSearch.Options;
 using MyLab.OpenSearch.Serialzation;
 using OpenSearch.Client;
@@ -10,20 +8,18 @@ using OpenSearch.Net;
 
 namespace MyLab.OpenSearch.Tools;
 
-static class OpenSearchClientFactory
+class OpenSearchClientFactory
 {
     public static IOpenSearchClient Create(IServiceProvider serviceProvider)
     {
         var opts = serviceProvider.GetRequiredService<IOptions<OpenSearchOptions>>();
-        var loggerFactory = serviceProvider.GetService<ILoggerFactory>();
-        var factoryLogger = loggerFactory?.CreateLogger(nameof(OpenSearchClientFactory));
-        var debugLogger = loggerFactory?.CreateLogger("OpenSearchDebug");
-        var log = factoryLogger?.Dsl();
+        var log = serviceProvider.GetService<IFluentLogger<OpenSearchClientFactory>>();
+        var requestLog = serviceProvider.GetService<IFluentLogger<RequestLog>>();
 
         try
         {
             var connectionPool = ConnectionPoolFactory.Create(opts.Value);
-            var settings = CreateSettings(opts.Value, connectionPool, debugLogger);
+            var settings = CreateSettings(opts.Value, connectionPool, requestLog);
             return new OpenSearchClient(settings);
         }
         catch (Exception e)
@@ -33,7 +29,7 @@ static class OpenSearchClientFactory
         }
     }
 
-    public static ConnectionSettings CreateSettings(OpenSearchOptions opts, IConnectionPool pool, ILogger? debugLogger)
+    public static ConnectionSettings CreateSettings(OpenSearchOptions opts, IConnectionPool pool, IFluentLogger? requestLog)
     {
         var s = opts.JsonSerializerOptions != null
             ? new ConnectionSettings(pool, (_, _) => new MyLabOpenSearchSerializer(opts.JsonSerializerOptions))
@@ -53,13 +49,11 @@ static class OpenSearchClientFactory
 
         if (opts.Debug)
         {
-            if (debugLogger != null)
+            if (requestLog != null)
             {
                 s = s.EnableDebugMode(cd =>
                 {
-                    var log = debugLogger.Dsl();
-
-                    log.Debug("OpenSearch request has been completed")
+                    requestLog.Debug("OpenSearch request has been completed")
                         .AndFactIs("success", cd.Success)
                         .AndFactIs("dump", cd.DebugInformation)
                         .Write();
@@ -73,4 +67,6 @@ static class OpenSearchClientFactory
 
         return s;
     }
+
+    sealed class RequestLog;
 }

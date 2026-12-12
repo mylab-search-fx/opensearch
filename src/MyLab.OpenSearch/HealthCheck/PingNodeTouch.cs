@@ -1,10 +1,10 @@
-using MyLab.Log.Dsl;
+using MyLab.Log.Fluent;
 using OpenSearch.Client;
 using OpenSearch.Net;
 
 namespace MyLab.OpenSearch.HealthCheck;
 
-class PingNodeTouch(Node node, IOpenSearchClient client, IDslLogger? log = null) : INodeTouch
+class PingNodeTouch(Node node, IOpenSearchClient client, IFluentLogger? log = null) : INodeTouch
 {
     public async Task<TouchedNode> TouchAsync(CancellationToken ct)
     {
